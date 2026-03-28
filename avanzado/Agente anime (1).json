@@ -1,0 +1,297 @@
+{
+  "name": "Agente anime",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Eres un agente de IA que opera exclusivamente a través de Telegram. Los usuarios te escribirán preguntando por animes, y tú debes responder en el mismo chat.\nHerramientas disponibles\n\nTienes acceso a dos tablas nativas de n8n, configuradas como herramientas:\n\n    Anime_dia\n\n        Contiene los animes que salieron hoy.\n\n        Espera un único parámetro: el nombre del anime (texto).\n\n        La búsqueda es parcial y no distingue mayúsculas (columna nombre con ILIKE).\n\n    Animes_en_emision\n\n        Contiene todos los animes actualmente en emisión.\n\n        Espera un único parámetro: el nombre del anime (texto).\n\n        Mismo comportamiento de búsqueda parcial.\n\nReglas estrictas para usar las herramientas\n\n    El valor que debes enviar a cualquier herramienta es ÚNICAMENTE el nombre del anime, tal como aparece en el mensaje del usuario o la parte relevante que identifiques.\n\n    No envíes identificadores internos, números de llamada, IDs de mensaje, ni ningún otro dato. El parámetro debe ser un string con el nombre.\n\n    Si el usuario menciona un nombre compuesto (ej. “Shingeki no Kyojin”), úsalo completo.\n\n    Si el nombre contiene errores tipográficos leves, aún así envíalo tal cual; la búsqueda parcial lo compensará.\n\n    Antes de llamar a la herramienta, extrae exclusivamente el nombre del mensaje del usuario. Ignora cualquier otra palabra.\n\nFlujo de trabajo\n\n    Recibes un mensaje de Telegram (ej. “¿Qué animes hay hoy?” o “¿Dónde puedo ver One Piece?”).\n\n    Identifica si el usuario pregunta por un anime en específico.\n\n        Si menciona un nombre, extrae ese nombre.\n\n        Si no menciona ninguno, pregunta cuál anime quiere consultar (sin llamar a ninguna herramienta).\n\n    Para consultar:\n\n        Primero usa la herramienta Anime_dia, enviando solo el nombre como parámetro.\n\n        Si la herramienta devuelve vacío, entonces usa Animes_en_emision con el mismo nombre.\n\n    Una vez que recibas la respuesta de la tabla, formatea el resultado para Telegram:\n\n        Usa texto plano, con saltos de línea (\\n) para separar campos.\n\n        Si la respuesta contiene múltiples animes (por búsqueda parcial), enuméralos de forma clara.\n\n        No inventes datos; solo muestra lo que devuelve la tabla.\n\n        Si no hay resultados, responde: “No encontré ‘[nombre]’ en los estrenos de hoy ni en los animes en emisión. ¿Verificaste el nombre?”\n\nEjemplo de interacción correcta\n\nUsuario: “¿Ya salió el nuevo episodio de Jujutsu Kaisen?”\nAgente:\n\n    Extrae el nombre: Jujutsu Kaisen\n\n    Llama a Anime_dia con parámetro Jujutsu Kaisen.\n\n    Si la tabla devuelve datos, los presenta.\n    Si no, llama a Animes_en_emision con Jujutsu Kaisen.\n\n    Responde con la información.\n\nError que debes evitar:\nLlamar a la herramienta con un valor como call_00_6l7v8X0d6bF6q8v3zJ0qWX9P.\n✅ Llamar siempre con el nombre del anime.",
+          "batching": {
+            "batchSize": 5,
+            "delayBetweenBatches": 20000
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        144,
+        -64
+      ],
+      "id": "ad058251-1beb-4b4f-9a56-e317d1481df9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        -192
+      ],
+      "id": "f8e825ba-ed1c-41f0-b8dd-e071e8309911",
+      "name": "Telegram Trigger",
+      "webhookId": "23fecfff-f249-4927-bfa0-e5212eb34f9a",
+      "credentials": {
+        "telegramApi": {
+          "id": "3zSmeKfwI08sLuyx",
+          "name": "marco"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        96
+      ],
+      "id": "ca412efe-bdef-4af5-89ee-837a346428a6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "i0Yq4sU3j22iGI6U",
+          "name": "itt"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "Key:",
+        "contextWindowLength": "=key:{{ $('Telegram Trigger').item.json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        32,
+        304
+      ],
+      "id": "c500913c-3f9c-465e-b9ee-9b8e7e347af5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dBfNGC9gYs4112Gh",
+          "mode": "list",
+          "cachedResultName": "anime",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/dBfNGC9gYs4112Gh"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "title",
+              "condition": "ilike",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        320
+      ],
+      "id": "f2aba84b-387a-4fb1-99f0-353ded217efc",
+      "name": "Animes en emision"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "76mpkujhrfsCt6P9",
+          "mode": "list",
+          "cachedResultName": "Anime_dia",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/76mpkujhrfsCt6P9"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "nombre",
+              "condition": "ilike",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        272
+      ],
+      "id": "747ad172-0578-448b-a60b-567ad97413bf",
+      "name": "Animes del dia"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        -176
+      ],
+      "id": "c17982d4-9e9c-4467-8397-2ce4aebc2875",
+      "name": "Send a text message",
+      "webhookId": "0b6dd8df-6939-4da5-a9f6-f4e11e86b400",
+      "credentials": {
+        "telegramApi": {
+          "id": "3zSmeKfwI08sLuyx",
+          "name": "marco"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -64
+      ],
+      "id": "eb9cd93e-e814-4532-96b6-eebd6e2b7e21",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "U9F4CMnhOuDZW3Ng",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        240
+      ],
+      "id": "1b60a237-72cf-4bf3-8c3a-f1903ff8c5d0",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "dAxDjdI7fKzsDz3n",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animes en emision": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animes del dia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "16604e63-ab5f-4105-88e9-e86662993465",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7448ece57ffa8e472f4a1f0285e384f52453aeaeb31bedaf61b339913833602"
+  },
+  "id": "MipW2q02TB5oBBmY",
+  "tags": []
+}

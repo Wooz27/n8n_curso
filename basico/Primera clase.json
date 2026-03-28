@@ -1,0 +1,173 @@
+{
+  "name": "Primera clase",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        -160
+      ],
+      "id": "cdfe39a5-778a-4aa8-9894-c0e3d7fe6e56",
+      "name": "When chat message received",
+      "webhookId": "89f2ec65-d500-41c9-9f68-f6f4335d4a64"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0caf0582-7515-47d6-bfa9-8f1a803b5246",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "dce3c5f9-9a0b-4dfe-88eb-ed372d11205e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "i0Yq4sU3j22iGI6U",
+          "name": "itt"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        256
+      ],
+      "id": "ad6f919b-e9e4-4fb4-a47b-6f8327b73340",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        -144
+      ],
+      "id": "282838ab-701a-45ed-93ea-ab9b14f85c78",
+      "name": "Chat",
+      "webhookId": "939a7ea5-f847-47e3-8d77-2783c93e492c"
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        400,
+        224
+      ],
+      "id": "9b3b03f0-55c2-4d8a-99c8-1f5a6037dfd5",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "soJPxlICTcxq67qT",
+          "name": "Tavily account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4b084502-3d1f-4d80-b8bd-1204715d09d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7448ece57ffa8e472f4a1f0285e384f52453aeaeb31bedaf61b339913833602"
+  },
+  "id": "bUxQ0sT3RTeWuvdg",
+  "tags": []
+}

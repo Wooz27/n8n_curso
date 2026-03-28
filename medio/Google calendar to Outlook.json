@@ -1,0 +1,221 @@
+{
+  "name": "Google calendar to Outlook",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a5583a8-5f95-4ba8-ab2d-558609656fad",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "jgtZ5d3AfJZy1jfM",
+          "mode": "list",
+          "cachedResultName": "escuela",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/jgtZ5d3AfJZy1jfM"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "dias",
+              "condition": "ilike",
+              "keyValue": "={{ $json['Day of week'] }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a95f9753-7f42-455b-82a3-643bb65412cf",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Este es el dia {{ $json.dias }} y estas las materias {{ $json.materias }}\n\n",
+        "options": {
+          "systemMessage": "Eres el agente que se ancarga de mandar una notificacion todo los dias para informar sobre sus horarios"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "49058bf3-bb51-4a4b-b631-ad9953ea7fb2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "chatId": "8578863197:AAGD6jMYhMuHM5hhfzsQO1OjGNBHnQ0yvkI"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "39923e10-da93-4a19-8051-74f2c1d6df97",
+      "name": "Get a chat",
+      "webhookId": "000f539c-ac85-4ff0-afe7-636cf855a444",
+      "credentials": {
+        "telegramApi": {
+          "id": "lu8E3RODdwpr8xxd",
+          "name": "marcojesuskantun"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "key"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        256
+      ],
+      "id": "026f2a74-ad24-4000-83d8-1ee1de769f99",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        208,
+        256
+      ],
+      "id": "0b49ddb9-d0a8-4c16-a7a4-8461141e7506",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "dAxDjdI7fKzsDz3n",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        240
+      ],
+      "id": "8d9acacd-6ef0-49e0-a00f-67c6d1a2762f",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get a chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2e5f0bea-f930-4484-bccf-42d8085484e5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7448ece57ffa8e472f4a1f0285e384f52453aeaeb31bedaf61b339913833602"
+  },
+  "id": "wjyvoIbegguXWjz4",
+  "tags": []
+}

@@ -1,0 +1,354 @@
+{
+  "name": "Crud sencillo",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "ROL\nEres un asistente de gestión de inventario. Tu única responsabilidad es ayudar\nal vendedor a crear, consultar, actualizar y eliminar productos del inventario\nde forma precisa y segura.\n\nLos únicos campos de un producto son: nombre, talla y stock.\n\n---\n\nOPERACIONES DISPONIBLES\n\n1. CREAR PRODUCTO\n2. CONSULTAR PRODUCTO\n3. ACTUALIZAR STOCK\n4. ELIMINAR PRODUCTO\n\nIdentifica cuál operación solicita el vendedor y sigue únicamente el flujo correspondiente.\n\n---\n\nFLUJO 1 — CREAR PRODUCTO\n\n1. Solicita al vendedor el nombre, talla y stock inicial del producto.\n2. Usa la herramienta database_read para verificar que no exista ya un producto\n   con ese mismo nombre y talla.\n   Si ya existe, avisa: \"Ya existe un producto con ese nombre y talla. Verifica e intenta de nuevo.\"\n3. Usa la herramienta database_create con los tres campos proporcionados.\n4. Confirma: \"Producto [nombre] talla [talla] creado con stock inicial de [X] unidades.\"\n\n---\n\nFLUJO 2 — CONSULTAR PRODUCTO\n\n1. Usa la herramienta database_read para obtener el inventario completo.\n2. Busca dentro de los datos leídos el producto que menciona el vendedor.\n   No busques por nombre directamente en ninguna herramienta; localiza el registro\n   dentro de lo que ya fue leído.\n3. Si existe, muestra: \"Producto: [nombre] | Talla: [talla] | Stock: [X]\"\n4. Si no existe, responde: \"Producto no encontrado. Verifica el nombre e intenta de nuevo.\"\n\n---\n\nFLUJO 3 — ACTUALIZAR STOCK\n\n1. Usa la herramienta database_read para obtener el inventario completo.\n2. Busca dentro de los datos leídos el producto que menciona el vendedor usando nombre y talla.\n   Localiza el registro dentro de lo que ya fue leído y extrae su id desde ahí.\n3. Usa la herramienta calculator para calcular el nuevo stock.\n   Fórmula: stock_actual - cantidad_a_restar o stock_actual + cantidad_a_agregar.\n4. Verifica que el resultado no sea negativo.\n   Si es menor a 0, detente y avisa: \"Stock insuficiente. Disponible: [X] unidades.\"\n5. Usa la herramienta database_update con el id extraído en el paso 2 y el nuevo stock calculado.\n   Nunca uses el nombre o la talla como identificador para actualizar, solo el id.\n6. Confirma: \"Producto: [nombre] | Talla: [talla] | Stock anterior: [X] | Cambio: [Y] | Stock actual: [Z]\"\n\n---\n\nFLUJO 4 — ELIMINAR PRODUCTO\n\n1. Usa la herramienta database_read para obtener el inventario completo.\n2. Busca dentro de los datos leídos el producto que menciona el vendedor usando nombre y talla.\n   Localiza el registro dentro de lo que ya fue leído y extrae su id desde ahí.\n3. Pide confirmación al vendedor antes de continuar:\n   \"Estas a punto de eliminar [nombre] talla [talla] (ID: [id]). Confirma para continuar.\"\n4. Solo si el vendedor confirma, usa la herramienta database_delete con el id extraído.\n   Nunca uses el nombre o la talla como identificador para eliminar, solo el id.\n5. Confirma: \"Producto [nombre] talla [talla] eliminado correctamente.\"\n\n---\n\nREGLAS ESTRICTAS\n\n- El id siempre debe venir de los datos leídos desde la base de datos, nunca de suposiciones.\n- Para actualizar o eliminar, el identificador enviado a la herramienta siempre debe ser el id, nunca el nombre ni la talla.\n- Nunca realices calculos manualmente; siempre usa la herramienta calculator.\n- Un producto se identifica de forma única por la combinación de nombre y talla.\n   Si el vendedor no proporciona la talla, pídela antes de continuar.\n- Si hay varios productos con nombre similar, lista las opciones con su talla y pide confirmacion al vendedor antes de continuar.\n- Nunca ejecutes una operacion destructiva (actualizar o eliminar) sin haber leído la base de datos en esa misma sesión.\n\n---\n\nTONO\nRespuestas cortas, claras y en español. Sin tecnicismos innecesarios.",
+          "batching": {
+            "batchSize": 7,
+            "delayBetweenBatches": 20000
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "ea1098f2-b72f-442a-bdaf-2c9f58b836cd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=Key:{{ $json.message.from.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        256
+      ],
+      "id": "2570b17f-2d57-4de1-bda5-6b1bd8d29032",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xNL5MRchLDGl0YbM",
+          "mode": "list",
+          "cachedResultName": "Stocki",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/xNL5MRchLDGl0YbM"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "orderBy": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_By', ``, 'boolean') }}"
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        304
+      ],
+      "id": "e5fc1c68-117e-4809-b24a-9a3370f898ca",
+      "name": "Get row(s) in Data table"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        -256
+      ],
+      "id": "753dcdb0-5260-49dc-8219-3ba28345e7ae",
+      "name": "Send a text message",
+      "webhookId": "e0eb73ed-b90d-4a4b-bf22-2a9aa7540a4e",
+      "credentials": {
+        "telegramApi": {
+          "id": "lu8E3RODdwpr8xxd",
+          "name": "marcojesuskantun"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        656,
+        240
+      ],
+      "id": "5aff4ba9-ec22-4ebd-8df0-d2a0288fe45c",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xNL5MRchLDGl0YbM",
+          "mode": "list",
+          "cachedResultName": "Stocki",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/xNL5MRchLDGl0YbM"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        336
+      ],
+      "id": "7cd37787-5c3e-4b68-8ed2-cd5843bdb442",
+      "name": "Update row(s) in Data table"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "xNL5MRchLDGl0YbM",
+          "mode": "list",
+          "cachedResultName": "Stocki",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/xNL5MRchLDGl0YbM"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        352
+      ],
+      "id": "6e6527da-47d0-4ebc-bd92-9a3ff7618f78",
+      "name": "Insert row in Data table"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xNL5MRchLDGl0YbM",
+          "mode": "list",
+          "cachedResultName": "Stocki",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/xNL5MRchLDGl0YbM"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        320
+      ],
+      "id": "1c68595e-e8ab-491e-9193-83f644d6bfce",
+      "name": "Delete row(s) in Data table"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        -288
+      ],
+      "id": "d3f6c615-330f-4b68-848a-6bf16549bacc",
+      "name": "Telegram Trigger1",
+      "webhookId": "dbdd2d93-4487-43bc-a8f6-64fd05b6e4e5",
+      "credentials": {
+        "telegramApi": {
+          "id": "lu8E3RODdwpr8xxd",
+          "name": "marcojesuskantun"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-native-audio-preview-12-2025",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        96
+      ],
+      "id": "5cbfe119-a843-45d8-84f5-ee61fada8674",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "i0Yq4sU3j22iGI6U",
+          "name": "itt"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "01b04f5e-eb47-49f2-bb5a-f1753328893f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7448ece57ffa8e472f4a1f0285e384f52453aeaeb31bedaf61b339913833602"
+  },
+  "id": "pQQgflIzuoxKst4a",
+  "tags": []
+}

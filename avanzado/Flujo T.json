@@ -1,0 +1,715 @@
+{
+  "name": "Flujo T",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Registro de errores\n\n**Esta db es opcional, la pueden crear si quieren guardar el registro de errores",
+        "height": 368,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        48,
+        592
+      ],
+      "typeVersion": 1,
+      "id": "d3880e20-6eb1-4a36-821e-a96653f9248d",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Ingresar y leer datos de la db local\n*Leemos, insertamos y filtramos datos de la db local (solicitudes)\n",
+        "height": 384,
+        "width": 868
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "d5eea892-9e3f-47bc-a543-b7288b712c49",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Restar y actualizar base de datos\n**Nodo code para restar ** y nodo update table para actualizar inv real",
+        "height": 416,
+        "width": 880,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        896,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "78f9c8ba-9ea8-45dd-9ce2-f13e244f5892",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "ioYajVz1tVSN62sn",
+          "mode": "list",
+          "cachedResultName": "registro de errores",
+          "cachedResultUrl": "/projects/WGcb7A8zM9TBtqWw/datatables/ioYajVz1tVSN62sn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fallo": false,
+            "nombre": "={{ $json.Nombre }}",
+            "talla": "={{ $json['Elije la talla de tu camiseta'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "talla",
+              "displayName": "talla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fallo",
+              "displayName": "fallo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        736
+      ],
+      "id": "28092e68-afff-4f26-b161-4a96c199355f",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4k6tyRewaLdxl0xF",
+          "mode": "list",
+          "cachedResultName": "Stock",
+          "cachedResultUrl": "/projects/O1rMbhu8uTzKFGiI/datatables/4k6tyRewaLdxl0xF"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.updatedInventory.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "inventario": "={{ $json.updatedInventory.inventario }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "talla",
+              "displayName": "talla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "inventario",
+              "displayName": "inventario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        128
+      ],
+      "id": "b5a11530-94f4-4d6e-acd3-d27b39ab664b",
+      "name": "actualizar inventario"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inventory = $input.all().map(item => item.json);\n\n\nconst currentOrder = $(\"agrupar info\").first().json.data.at(-1);\n\nconst sizeProduct = inventory.find(item => item.talla === currentOrder.talla);\n\nif (!sizeProduct || Number(sizeProduct.inventario) <= 0) {\n  return { success: false, order: currentOrder };\n}\n\nsizeProduct.inventario = String(Number(sizeProduct.inventario) - 1);\n\nreturn {\n  updatedInventory: sizeProduct,\n  successOrder: { ...currentOrder, inSuccess: true, updatedAt: new Date().toISOString() }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        128
+      ],
+      "id": "53b7f0c9-2f6e-4cfa-b1b3-8afebd7be5b8",
+      "name": "Restar a la talla seleccionada"
+    },
+    {
+      "parameters": {
+        "content": "## Formulario de entrada\n**Todos los campos son obligatorios",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1088,
+        320
+      ],
+      "typeVersion": 1,
+      "id": "48328192-9191-4db8-a2bf-02a5af86e8ca",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Nodo if para descartar si correo viene vacio \n**Esto sirve para evitar lanzar el workflow en casos donde el correo no exita",
+        "height": 320,
+        "width": 400,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -528,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "8b52fc67-3949-4f1e-9b84-b829c014fc02",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2a5a1f04-f40f-420e-abc0-e556f25e21a3",
+              "leftValue": "={{ $json['Agrega tu correo electronico'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -400,
+        432
+      ],
+      "id": "83fbfc2e-9814-4315-a950-97480688808f",
+      "name": "Descartar si el campo de correo viene vacio"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4k6tyRewaLdxl0xF",
+          "mode": "list",
+          "cachedResultName": "Stock",
+          "cachedResultUrl": "/projects/O1rMbhu8uTzKFGiI/datatables/4k6tyRewaLdxl0xF"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        128
+      ],
+      "id": "8898603a-5a17-42f7-a65d-122267bab9cc",
+      "name": "Traer stock"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        704,
+        128
+      ],
+      "id": "3392e605-0d82-4f46-92f1-d215643446f2",
+      "name": "agrupar info"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filteredEmails = [];\n\nfor (const item of $input.all()){\n  if (item.json[\"Mail\"]){\n    filteredEmails.push(item)\n  }\n}\n\nreturn filteredEmails;\n  \n  "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ],
+      "id": "0e394823-da87-4d64-b49e-f62c24514b32",
+      "name": "filtrar usuarios sin correo"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TQqv41LpEqug4fJH",
+          "mode": "list",
+          "cachedResultName": "Ordenes",
+          "cachedResultUrl": "/projects/O1rMbhu8uTzKFGiI/datatables/TQqv41LpEqug4fJH"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        128
+      ],
+      "id": "e9138097-69ca-4283-bfd8-e96e28feb5bc",
+      "name": "Traer datos de la db"
+    },
+    {
+      "parameters": {
+        "formTitle": "Selector de camisetas",
+        "formDescription": "Elige la talla de tu camiseta",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "Ej. Juan Perez",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Elije la talla de tu camiseta",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "XS"
+                  },
+                  {
+                    "option": "S"
+                  },
+                  {
+                    "option": "M"
+                  },
+                  {
+                    "option": "L"
+                  },
+                  {
+                    "option": "XL"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Agrega tu correo electronico",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -992,
+        432
+      ],
+      "id": "ee6c16b7-8b4a-4a80-8c8d-6b6b7cbd65d0",
+      "name": "Tomar info del usuario",
+      "webhookId": "1219ecb9-1651-4a10-9c26-3731ccc103ce"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "TQqv41LpEqug4fJH",
+          "mode": "list",
+          "cachedResultName": "Ordenes",
+          "cachedResultUrl": "/projects/O1rMbhu8uTzKFGiI/datatables/TQqv41LpEqug4fJH"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.Nombre }}",
+            "talla": "={{ $json['Elije la talla de tu camiseta'][0] }}",
+            "verificado": false,
+            "fecha_verificacion": ".",
+            "Mail": "={{ $json['Agrega tu correo electronico'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "verificado",
+              "displayName": "verificado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_verificacion",
+              "displayName": "fecha_verificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "talla",
+              "displayName": "talla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mail",
+              "displayName": "Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        128
+      ],
+      "id": "94595720-fb04-4d0a-ac34-3593975a626d",
+      "name": "Insertar datos a la db"
+    },
+    {
+      "parameters": {
+        "chatId": "8627346015",
+        "text": "=Se confirmo la orden:  {{ $('Restar a la talla seleccionada').item.json.successOrder.id }} a nombre de {{ $('Restar a la talla seleccionada').item.json.successOrder.nombre }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1824,
+        128
+      ],
+      "id": "df570b02-f692-42b3-8808-7d3bc59ad7d4",
+      "name": "Send a text message",
+      "webhookId": "ca196a7e-ae3b-46ef-8fa2-32c7a8fb148e",
+      "credentials": {
+        "telegramApi": {
+          "id": "2KL8fibyaaXmseTL",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TQqv41LpEqug4fJH",
+          "mode": "list",
+          "cachedResultName": "Ordenes",
+          "cachedResultUrl": "/projects/O1rMbhu8uTzKFGiI/datatables/TQqv41LpEqug4fJH"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Restar a la talla seleccionada').item.json.successOrder.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha_verificacion": "={{ $('Restar a la talla seleccionada').item.json.successOrder.updatedAt }}",
+            "verificado": "={{ $('Restar a la talla seleccionada').item.json.successOrder.inSuccess }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "verificado",
+              "displayName": "verificado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_verificacion",
+              "displayName": "fecha_verificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "talla",
+              "displayName": "talla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Mail",
+              "displayName": "Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        128
+      ],
+      "id": "abab69d0-c126-41cd-a765-ea853537a26e",
+      "name": "Actualizar ordenes"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "actualizar inventario": {
+      "main": [
+        [
+          {
+            "node": "Actualizar ordenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restar a la talla seleccionada": {
+      "main": [
+        [
+          {
+            "node": "actualizar inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descartar si el campo de correo viene vacio": {
+      "main": [
+        [
+          {
+            "node": "Insertar datos a la db",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer stock": {
+      "main": [
+        [
+          {
+            "node": "Restar a la talla seleccionada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agrupar info": {
+      "main": [
+        [
+          {
+            "node": "Traer stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filtrar usuarios sin correo": {
+      "main": [
+        [
+          {
+            "node": "agrupar info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer datos de la db": {
+      "main": [
+        [
+          {
+            "node": "filtrar usuarios sin correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tomar info del usuario": {
+      "main": [
+        [
+          {
+            "node": "Descartar si el campo de correo viene vacio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar datos a la db": {
+      "main": [
+        [
+          {
+            "node": "Traer datos de la db",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar ordenes": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3aca4cb2-7bf8-4ac9-b97a-4d1b4d96eb2d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ff71e7c7ddf45566e9425093d6fe240aee81f6657c0c54cea2c7d4609011b640"
+  },
+  "id": "NhJW0EVoVDdOedgg",
+  "tags": []
+}

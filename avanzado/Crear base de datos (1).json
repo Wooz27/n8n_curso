@@ -1,0 +1,663 @@
+{
+  "name": "Crear base de datos",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        976
+      ],
+      "id": "8797cbc9-c782-468a-a3f1-15de5c6796bf",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "url": "https://animeflv.ahmedrangel.com/api/list/latest-episodes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "es-MX,es;q=0.9,en;q=0.8"
+            },
+            {
+              "name": "Referer",
+              "value": "https://animeflv.ahmedrangel.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        976
+      ],
+      "id": "3966b0f8-bcb7-44bd-ab1a-c0d01bca4877",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        656,
+        976
+      ],
+      "id": "80aa44e9-c0b4-48ea-a8f3-c7453254fd4c",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "76mpkujhrfsCt6P9",
+          "mode": "list",
+          "cachedResultName": "Anime_dia",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/76mpkujhrfsCt6P9"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        1248
+      ],
+      "id": "c657fe76-ab8f-4c9e-b803-f234d1029b26",
+      "name": "Get row(s)1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "76mpkujhrfsCt6P9",
+          "mode": "list",
+          "cachedResultName": "Anime_dia",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/76mpkujhrfsCt6P9"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        1248
+      ],
+      "id": "f4be1f58-f3d5-4821-a30a-78f66e4e3c48",
+      "name": "Delete row(s)1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1264,
+        992
+      ],
+      "id": "27ac218d-ffd2-4ea6-acc8-087246a132d3",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "76mpkujhrfsCt6P9",
+          "mode": "list",
+          "cachedResultName": "Anime_dia",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/76mpkujhrfsCt6P9"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.data.title }}",
+            "link": "={{ $json.data.url }}",
+            "capitulo": "={{ $json.data.number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "capitulo",
+              "displayName": "capitulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        992
+      ],
+      "id": "1cb91ffe-5cf6-40dc-a8ef-8fd584bf278e",
+      "name": "Insert row1"
+    },
+    {
+      "parameters": {
+        "content": "### Anime diarios\n",
+        "height": 768,
+        "width": 2176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        784
+      ],
+      "typeVersion": 1,
+      "id": "45eca63e-3a16-4277-89db-202008c14aa9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Anime en emision",
+        "height": 768,
+        "width": 2176,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "15287271-2331-4fb3-ba8e-c6cf2d36d395",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6419245f-3782-41ee-9d13-d20089ffe4ef",
+              "name": "data.title",
+              "value": "={{ $json.data.title }}",
+              "type": "string"
+            },
+            {
+              "id": "83e0f508-1dda-4937-8046-c724b4625f03",
+              "name": "data.number",
+              "value": "={{ $json.data.number }}",
+              "type": "number"
+            },
+            {
+              "id": "3af902ff-1561-419d-8574-87cec8c40600",
+              "name": "data.url",
+              "value": "={{ $json.data.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        976
+      ],
+      "id": "3df44884-7723-4fa7-9171-d19dd3c8c83a",
+      "name": "Limpiar datos"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1312,
+        208
+      ],
+      "id": "a0579c3e-c8dd-40bd-a0f9-aff7a5fb4175",
+      "name": "Unir ramas"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        192
+      ],
+      "id": "2a2d5894-30b5-416b-a91c-8e241cc36805",
+      "name": "Todas las semanas"
+    },
+    {
+      "parameters": {
+        "url": "https://animeflv.ahmedrangel.com/api/list/animes-on-air",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "es-MX,es;q=0.9,en;q=0.8"
+            },
+            {
+              "name": "Referer",
+              "value": "https://animeflv.ahmedrangel.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        192
+      ],
+      "id": "8a483ae8-9737-41b9-89e1-623f37e8d609",
+      "name": "Api anime"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dBfNGC9gYs4112Gh",
+          "mode": "list",
+          "cachedResultName": "anime",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/dBfNGC9gYs4112Gh"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        464
+      ],
+      "id": "cc6f71bb-b1ec-48f0-a7c5-2fd2ae61ee09",
+      "name": "Traer lista de anime de la semana",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dBfNGC9gYs4112Gh",
+          "mode": "list",
+          "cachedResultName": "anime",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/dBfNGC9gYs4112Gh"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        464
+      ],
+      "id": "20454719-6de7-45e9-afb7-90c29d719946",
+      "name": "Borrar lista de animes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c96f278e-ba40-4e04-9d50-0a5eab015bee",
+              "name": "data[0].title",
+              "value": "={{ $json.data.title }}",
+              "type": "string"
+            },
+            {
+              "id": "1247106e-7260-4b9b-bc36-76fac4b35dd3",
+              "name": "data[0].url",
+              "value": "={{ $json.data.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        192
+      ],
+      "id": "92fc54f1-6abe-4157-b00c-01767bd3f7d4",
+      "name": "Limpiar campos no deseados"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        704,
+        192
+      ],
+      "id": "84bf9e90-3ff9-4e4a-85a0-f08236bc5907",
+      "name": "Dividir lista"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "dBfNGC9gYs4112Gh",
+          "mode": "list",
+          "cachedResultName": "anime",
+          "cachedResultUrl": "/projects/fU48dJBQkrma0yMp/datatables/dBfNGC9gYs4112Gh"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ $json.data[0].url }}",
+            "title": "={{ $json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        208
+      ],
+      "id": "edabfbff-6796-448f-8b5d-cdaa7aff34da",
+      "name": "Agregar a la base de datos"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Limpiar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Delete row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar datos": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir ramas": {
+      "main": [
+        [
+          {
+            "node": "Agregar a la base de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todas las semanas": {
+      "main": [
+        [
+          {
+            "node": "Api anime",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Traer lista de anime de la semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Api anime": {
+      "main": [
+        [
+          {
+            "node": "Dividir lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer lista de anime de la semana": {
+      "main": [
+        [
+          {
+            "node": "Borrar lista de animes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar lista de animes": {
+      "main": [
+        [
+          {
+            "node": "Unir ramas",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Limpiar campos no deseados": {
+      "main": [
+        [
+          {
+            "node": "Unir ramas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir lista": {
+      "main": [
+        [
+          {
+            "node": "Limpiar campos no deseados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ee6de18-a090-48ec-8d4b-25e19d408f54",
+  "meta": {
+    "instanceId": "e7448ece57ffa8e472f4a1f0285e384f52453aeaeb31bedaf61b339913833602"
+  },
+  "id": "KmbHkDmAKZWi21GG",
+  "tags": []
+}
